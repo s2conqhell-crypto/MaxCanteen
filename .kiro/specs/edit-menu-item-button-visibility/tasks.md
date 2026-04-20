@@ -1,0 +1,109 @@
+# Implementation Plan
+
+- [x] 1. Write bug condition exploration test
+  - **Property 1: Bug Condition** - Sticky Footer Buttons Hidden on Small Mobile Viewports
+  - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: This test encodes the expected behavior - it will validate the fix when it passes after implementation
+  - **GOAL**: Surface counterexamples that demonstrate the bug exists
+  - **Scoped PBT Approach**: For deterministic bugs, scope the property to the concrete failing case(s) to ensure reproducibility
+  - Test implementation details from Bug Condition in design:
+    - Simulate opening Edit Menu Item modal on viewport height ≤667px (iPhone SE: 375x667, iPhone 8: 375x667, small Android: 360x640)
+    - Verify that sticky footer buttons (Cancel and Save Item) are fully visible and accessible
+    - Test with form content that exceeds available space (image upload + all form fields)
+    - Verify scrollable form area provides adequate bottom padding to reveal buttons
+  - The test assertions should match the Expected Behavior Properties from design:
+    - `stickyFooterButtonsFullyVisible(result)` - buttons are not obscured or hidden below viewport
+    - `allFormFieldsScrollable(result)` - form content can be scrolled to view all fields
+    - `buttonsAccessibleWithoutScrolling(result)` - buttons are immediately visible when modal opens
+  - Run test on UNFIXED code
+  - **EXPECTED OUTCOME**: Test FAILS (this is correct - it proves the bug exists)
+  - Document counterexamples found to understand root cause:
+    - iPhone SE (375x667): Buttons partially visible (only top 10-20px showing)
+    - iPhone 8 (375x667): Buttons completely hidden below viewport
+    - Small Android (360x640): Scrolling form does not reveal buttons due to insufficient padding
+  - Mark task complete when test is written, run, and failure is documented
+  - _Requirements: 1.1, 1.2, 1.3_
+
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Desktop and Tablet Modal Behavior Unchanged
+  - **IMPORTANT**: Follow observation-first methodology
+  - Observe behavior on UNFIXED code for non-buggy inputs:
+    - Desktop modal display (1920x1080): Modal displays with all buttons visible, form scrollable
+    - Tablet modal display (768x1024): Modal displays identically to desktop
+    - Large mobile (414x896, iPhone 11): Modal displays with buttons visible
+    - Form field interactions: All inputs, textarea, select, checkbox work correctly
+    - Image upload: Upload, preview, change, remove functionality works
+    - Modal close: X button, Cancel button, backdrop click close modal
+    - Form submission: Save Item button submits form and closes modal
+    - Delete Confirmation modal: Displays and functions correctly
+  - Write property-based tests capturing observed behavior patterns from Preservation Requirements:
+    - For all viewport width ≥1024px OR viewport height >667px, modal displays identically to original
+    - For all form interactions, functionality remains unchanged
+    - For all modal operations (open, close, submit), behavior is preserved
+  - Property-based testing generates many test cases for stronger guarantees:
+    - Generate random viewport dimensions (width: 320-1920, height: 668-1080)
+    - Generate random form content (varying text lengths, with/without image)
+    - Generate random device orientations (portrait/landscape)
+    - Verify all non-small-mobile viewports produce identical behavior
+  - Run tests on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+
+- [x] 3. Fix for Edit Menu Item button visibility on small mobile devices
+
+  - [x] 3.1 Implement the fix
+    - Adjust modal max-height for small devices (viewport height ≤667px):
+      - Modify line 700 in `src/components/AdminDashboard.tsx`
+      - Change from `max-height: 90dvh` to responsive strategy
+      - Add Tailwind class: `max-h-[85dvh] sm:max-h-[90dvh]` or use calculated value
+      - Ensure adequate space for header, scrollable body, and sticky footer
+    - Add bottom padding to scrollable form body:
+      - Modify line 717 to add `pb-6` or `pb-8` class
+      - Ensure last form elements can scroll high enough to be visible above sticky footer
+    - Verify sticky footer remains fixed:
+      - Confirm `flex-shrink-0` on footer (lines 819-835) prevents compression
+      - Ensure adequate z-index and background for visibility over scrolled content
+    - Add mobile-specific height constraint:
+      - Consider `min-h-[200px]` on scrollable form body to guarantee minimum space
+    - Test flexbox distribution:
+      - Verify header (flex-shrink-0), body (flex-1), footer (flex-shrink-0) space allocation
+      - Ensure body's flex-1 calculation accounts for reduced max-height on small devices
+    - _Bug_Condition: isBugCondition(input) where input.modalOpen === true AND input.viewportHeight <= 667 AND input.formContentHeight > (input.viewportHeight * 0.9 - headerHeight - footerHeight) AND stickyFooterButtonsNotFullyVisible()_
+    - _Expected_Behavior: For all inputs where isBugCondition(input), the fixed modal SHALL ensure stickyFooterButtonsFullyVisible(result) AND allFormFieldsScrollable(result) AND buttonsAccessibleWithoutScrolling(result)_
+    - _Preservation: For all inputs where NOT isBugCondition(input) (viewport width ≥1024px OR viewport height >667px), the modal SHALL display and function identically to the original implementation_
+    - _Requirements: 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+
+  - [x] 3.2 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - Sticky Footer Buttons Always Visible on Mobile
+    - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
+    - The test from task 1 encodes the expected behavior
+    - When this test passes, it confirms the expected behavior is satisfied
+    - Run bug condition exploration test from step 1:
+      - Test on iPhone SE (375x667): Verify buttons fully visible
+      - Test on iPhone 8 (375x667): Verify buttons accessible and tappable
+      - Test on small Android (360x640): Verify buttons remain fixed and visible when scrolling
+      - Test with form content overflow: Verify buttons still visible with long text
+      - Test with image upload: Verify buttons remain visible with image preview
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
+    - _Requirements: 2.1, 2.2, 2.3_
+
+  - [x] 3.3 Verify preservation tests still pass
+    - **Property 2: Preservation** - Desktop and Tablet Modal Behavior Unchanged
+    - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
+    - Run preservation property tests from step 2:
+      - Desktop modal display (1920x1080): Verify identical behavior
+      - Tablet modal display (768x1024): Verify identical behavior
+      - Large mobile (414x896): Verify identical behavior
+      - Form field interactions: Verify all inputs work identically
+      - Image upload functionality: Verify upload, preview, change, remove work identically
+      - Modal close operations: Verify X, Cancel, backdrop close identically
+      - Form submission: Verify Save Item works identically
+      - Delete Confirmation modal: Verify displays and functions identically
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Confirm all tests still pass after fix (no regressions)
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+
+- [x] 4. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.

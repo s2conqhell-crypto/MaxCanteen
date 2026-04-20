@@ -1,0 +1,137 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  /* ── Brand colors ─────────────────────────────────────────── */
+  --color-primary:        #2563eb;
+  --color-primary-hover:  #1d4ed8;
+  --color-secondary:      #64748b;
+  --color-accent:         #0ea5e9;
+
+  /* ── Semantic colors ──────────────────────────────────────── */
+  --color-success-theme:  #22c55e;
+  --color-warning-theme:  #f59e0b;
+  --color-danger-theme:   #ef4444;
+
+  /* ── Surface colors ───────────────────────────────────────── */
+  --color-bg-base:        #f8f9fa;
+  --color-bg-sidebar:     #ffffff;
+  --color-surface:        #ffffff;
+  --color-surface-muted:  #f8fafc;
+
+  /* ── Text colors ──────────────────────────────────────────── */
+  --color-text-main:      #1e293b;
+  --color-text-muted:     #64748b;
+  --color-text-subtle:    #94a3b8;
+
+  /* ── Border colors ────────────────────────────────────────── */
+  --color-border-theme:   #e2e8f0;
+  --color-border-strong:  #cbd5e1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg-base text-text-main font-sans;
+  }
+
+  /* Eliminate 300ms tap delay on all interactive elements */
+  button, a, input, select, textarea, [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* Minimum font size on inputs to prevent iOS auto-zoom */
+  input, select, textarea {
+    font-size: max(16px, 1rem);
+  }
+
+  /* Visible focus ring for keyboard navigation */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* ── Cards ────────────────────────────────────────────────── */
+  .theme-card {
+    @apply bg-white rounded-2xl border border-border-theme shadow-sm;
+  }
+
+  /* ── Status badges ────────────────────────────────────────── */
+  .theme-badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border;
+  }
+  .badge-pending   { @apply bg-amber-50  text-amber-600  border-amber-100; }
+  .badge-paid      { @apply bg-green-50  text-green-600  border-green-100; }
+  .badge-completed { @apply bg-blue-50   text-blue-600   border-blue-100; }
+  .badge-cancelled { @apply bg-red-50    text-red-600    border-red-100; }
+  .badge-success   { @apply bg-green-50  text-green-700  border-green-100; }
+  .badge-warning   { @apply bg-amber-50  text-amber-700  border-amber-100; }
+  .badge-info      { @apply bg-blue-50   text-blue-700   border-blue-100; }
+
+  /* ── Buttons ──────────────────────────────────────────────── */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all
+           min-h-[44px] px-5 text-sm disabled:opacity-50 disabled:cursor-not-allowed
+           active:scale-[0.98] bg-primary text-white hover:bg-primary-hover shadow-sm shadow-blue-200;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all
+           min-h-[44px] px-5 text-sm disabled:opacity-50 disabled:cursor-not-allowed
+           active:scale-[0.98] bg-slate-100 text-slate-700 hover:bg-slate-200;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all
+           min-h-[44px] px-5 text-sm disabled:opacity-50 disabled:cursor-not-allowed
+           active:scale-[0.98] bg-red-50 text-red-600 hover:bg-red-100 border border-red-100;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all
+           min-h-[44px] px-5 text-sm disabled:opacity-50 disabled:cursor-not-allowed
+           active:scale-[0.98] bg-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-900;
+  }
+  .btn-icon {
+    @apply inline-flex items-center justify-center rounded-xl transition-all
+           min-w-[44px] min-h-[44px] text-slate-400 hover:text-slate-700 hover:bg-slate-100
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* ── Form inputs ──────────────────────────────────────────── */
+  .form-input {
+    @apply w-full px-4 py-3 min-h-[48px] rounded-xl border border-border-theme
+           bg-slate-50/50 text-text-main placeholder:text-text-subtle
+           focus:ring-2 focus:ring-primary focus:border-transparent
+           outline-none transition-all;
+  }
+  .form-label {
+    @apply block text-xs font-bold text-text-muted uppercase tracking-widest mb-1.5 ml-0.5;
+  }
+
+  /* ── Section headers ──────────────────────────────────────── */
+  .section-label {
+    @apply text-[11px] font-bold text-text-subtle uppercase tracking-widest;
+  }
+
+  /* ── Scrollbar hide ───────────────────────────────────────── */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .overscroll-contain {
+    overscroll-behavior: contain;
+  }
+}
+
